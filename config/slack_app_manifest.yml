@@ -1,0 +1,33 @@
+_metadata:
+  major_version: 1
+display_information:
+  name: Rootly
+  description: Declare and resolve incidents from Slack
+  background_color: "#2563eb"
+features:
+  bot_user:
+    display_name: Rootly
+    always_online: true
+  slash_commands:
+    - command: /rootly
+      url: https://YOUR_NGROK_URL.ngrok-free.app/api/slack/command
+      description: Declare or resolve an incident
+      usage_hint: "[declare <title> | resolve]"
+      should_escape: true
+oauth_config:
+  scopes:
+    bot:
+      - commands
+      - chat:write
+      - channels:manage
+      - users:read
+settings:
+  event_subscriptions:
+    request_url: https://YOUR_NGROK_URL.ngrok-free.app/api/slack/event
+    bot_events: []
+  interactivity:
+    is_enabled: true
+    request_url: https://YOUR_NGROK_URL.ngrok-free.app/api/slack/action
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
