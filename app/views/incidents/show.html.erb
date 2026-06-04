@@ -1,0 +1,53 @@
+<div style="max-width: 640px; margin: 0 auto; padding: 2rem 1rem; font-family: system-ui, -apple-system, sans-serif;">
+  <div style="margin-bottom: 1.5rem;">
+    <%= link_to "← Back to incidents", incidents_path, style: "color: #2563eb; text-decoration: none; font-size: 0.875rem;" %>
+  </div>
+
+  <h1 style="margin: 0 0 0.5rem 0; font-size: 1.5rem; font-weight: 600;"><%= @incident.title %></h1>
+
+  <% if @incident.severity.present? %>
+    <span style="display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      <%= @incident.severity == 'sev0' ? 'background: #fef2f2; color: #dc2626;' :
+         @incident.severity == 'sev1' ? 'background: #fffbeb; color: #d97706;' :
+         'background: #f0f9ff; color: #2563eb;' %>">
+      <%= @incident.severity.upcase %>
+    </span>
+  <% end %>
+
+  <span style="display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; margin-left: 0.5rem;
+    <%= @incident.resolved? ? 'background: #f0fdf4; color: #16a34a;' : 'background: #fefce8; color: #ca8a04;' %>">
+    <%= @incident.status.capitalize %>
+  </span>
+
+  <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 1.5rem 0;">
+
+  <% if @incident.description.present? %>
+    <div style="margin-bottom: 1.5rem;">
+      <h3 style="margin: 0 0 0.5rem 0; font-size: 0.875rem; font-weight: 600; color: #374151;">Description</h3>
+      <p style="margin: 0; color: #4b5563; line-height: 1.5;"><%= @incident.description %></p>
+    </div>
+  <% end %>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+    <div>
+      <h3 style="margin: 0 0 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Creator</h3>
+      <p style="margin: 0; color: #374151;"><%= @incident.creator %></p>
+    </div>
+    <div>
+      <h3 style="margin: 0 0 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Declared</h3>
+      <p style="margin: 0; color: #374151;"><%= @incident.created_at.strftime("%b %d, %Y at %H:%M") %></p>
+    </div>
+    <% if @incident.resolved? %>
+      <div>
+        <h3 style="margin: 0 0 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Resolved</h3>
+        <p style="margin: 0; color: #374151;"><%= @incident.resolved_at.strftime("%b %d, %Y at %H:%M") %></p>
+      </div>
+      <% if @incident.resolution_time %>
+        <div>
+          <h3 style="margin: 0 0 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Time to resolve</h3>
+          <p style="margin: 0; color: #374151;"><%= @incident.resolution_time %></p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

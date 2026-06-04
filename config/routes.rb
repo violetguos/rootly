@@ -1,0 +1,11 @@
+Rails.application.routes.draw do
+  root "incidents#index"
+
+  resources :incidents, only: %i[index new create show] do
+    collection do
+      get :alphabetical
+    end
+  end
+
+  get "up" => "rails/health#show", as: :rails_health_check
+end
