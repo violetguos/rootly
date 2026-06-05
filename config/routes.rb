@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   end
 
   post "api/slack/command" => "slack#command"
+  post "api/slack/action" => "slack#action"
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

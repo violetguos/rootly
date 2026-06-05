@@ -7,10 +7,12 @@ class SlackController < ApplicationController
     command_text = params[:text]&.strip || ""
     channel_id = params[:channel_id]
     user_id = params[:user_id]
+    trigger_id = params[:trigger_id]
+    response_url = params[:response_url]
 
     if command_text.start_with?("declare")
-      title = command_text.sub(/^declare\s+/, "").strip
-      handle_declare(title, channel_id, user_id)
+      title = command_text.sub(/^declare\s*/, "").strip.presence
+      handle_declare(title: title, channel_id: channel_id, user_id: user_id, trigger_id: trigger_id, response_url: response_url)
     elsif command_text == "resolve"
       handle_resolve(channel_id, user_id)
     else
@@ -18,13 +20,47 @@ class SlackController < ApplicationController
     end
   end
 
+  def action
+    payload = JSON.parse(params[:payload])
+    return head :ok unless payload["type"] == "view_submission"
+
+    view = payload["view"]
+    metadata = JSON.parse(view["private_metadata"])
+    values = view.dig("state", "values")
+
+    incident = Incident.new(
+      title: values.dig("title", "title_input", "value"),
+      severity: values.dig("severity", "severity_select", "selected_option", "value"),
+      description: values.dig("description", "description_input", "value"),
+      creator: metadata["user_id"],
+      status: "declared"
+    )
+
+    if incident.save
+      SlackModalService.new.post_declare_confirmation(
+        response_url: metadata["response_url"],
+        title: incident.title
+      )
+      render json: { response_action: "clear" }
+    else
+      render json: {
+        response_action: "errors",
+        errors: incident.errors.each_with_object({}) { |err, h| h[err.attribute.to_s] = err.message }
+      }
+    end
+  end
+
   private
 
-  def handle_declare(title, channel_id, user_id)
-    render json: {
-      response_type: "ephemeral",
-      text: "Received! Declaring incident: #{title.presence || "(no title given)"}"
-    }
+  def handle_declare(title:, channel_id:, user_id:, trigger_id:, response_url:)
+    SlackModalService.new.open_declare_modal(
+      trigger_id: trigger_id,
+      channel_id: channel_id,
+      user_id: user_id,
+      response_url: response_url,
+      title: title
+    )
+    head :ok
   end
 
   def handle_resolve(channel_id, user_id)
