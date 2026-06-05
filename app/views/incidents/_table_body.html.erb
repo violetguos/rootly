@@ -1,7 +1,7 @@
 <% incidents.each do |incident| %>
   <tr style="border-bottom: 1px solid #e5e7eb;">
     <td style="padding: 0.75rem 1rem;">
-      <%= link_to incident.title, incident_path(incident), style: "color: #2563eb; text-decoration: none; font-weight: 500;" %>
+      <%= link_to incident.title, incident_path(incident), data: { turbo_frame: "_top" }, style: "color: #2563eb; text-decoration: none; font-weight: 500;" %>
       <% if incident.description.present? %>
         <div style="color: #6b7280; font-size: 0.8rem; margin-top: 0.2rem;"><%= truncate(incident.description, length: 60) %></div>
       <% end %>
