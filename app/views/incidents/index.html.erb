@@ -22,6 +22,19 @@
     </div>
   </div>
 
+  <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+    <div style="flex: 1; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;">
+      <div style="font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Daily Active Incidents</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: #374151; margin-top: 0.25rem;"><%= @daily_active_count %></div>
+    </div>
+    <div style="flex: 1; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;">
+      <div style="font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Avg Resolution Time</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: #374151; margin-top: 0.25rem;">
+        <%= @avg_resolution_time.presence || "\u2014" %>
+      </div>
+    </div>
+  </div>
+
   <%= turbo_frame_tag "incidents-table" do %>
     <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
       <thead>

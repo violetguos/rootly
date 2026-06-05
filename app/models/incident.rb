@@ -8,6 +8,26 @@ class Incident < ApplicationRecord
 
   scope :ordered, -> { order(title: :asc) }
 
+  scope :resolved, -> { where(status: "resolved") }
+  scope :declared, -> { where(status: "declared") }
+
+  def self.average_resolution_time
+    seconds = resolved
+      .where.not(resolved_at: nil)
+      .average("EXTRACT(EPOCH FROM (resolved_at - created_at))")
+    return nil unless seconds
+
+    total = seconds.to_i
+    hours = total / 3600
+    minutes = (total % 3600) / 60
+    secs = total % 60
+    format("%<hours>02d:%<minutes>02d:%<secs>02d", hours: hours, minutes: minutes, secs: secs)
+  end
+
+  def self.daily_active_count
+    declared.where("created_at >= ?", Time.current.beginning_of_day).count
+  end
+
   def resolved?
     status == "resolved"
   end
