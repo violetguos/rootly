@@ -9,9 +9,19 @@ class IncidentsFlowTest < ActionDispatch::IntegrationTest
     assert_equal titles.sort, titles
   end
 
-  test "can sort incidents descending" do
-    get alphabetical_incidents_path(dir: "desc"),
+  test "can sort incidents by title descending" do
+    get incidents_path(sort: "title", dir: "desc"),
         env: { "HTTP_ACCEPT" => "text/vnd.turbo-stream.html" }
+    assert_response :success
+  end
+
+  test "can sort incidents by severity" do
+    get incidents_path(sort: "severity", dir: "asc")
+    assert_response :success
+  end
+
+  test "can sort incidents by created_at" do
+    get incidents_path(sort: "created_at", dir: "desc")
     assert_response :success
   end
 

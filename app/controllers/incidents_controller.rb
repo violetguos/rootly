@@ -1,14 +1,12 @@
 class IncidentsController < ApplicationController
-  before_action :set_sort_order, only: :index
+  SORTABLE_COLUMNS = %w[title severity created_at].freeze
 
   def index
-    @incidents = Incident.ordered
-    @incidents = @incidents.reverse_order if params[:dir] == "desc"
+    @incidents = Incident.order(sort_column => sort_direction)
   end
 
   def alphabetical
-    @incidents = Incident.ordered
-    @incidents = @incidents.reverse_order if params[:dir] == "desc"
+    redirect_to incidents_path(sort: "title", dir: params[:dir])
   end
 
   def show
@@ -31,8 +29,12 @@ class IncidentsController < ApplicationController
 
   private
 
-  def set_sort_order
-    @sort_dir = params[:dir] == "desc" ? "desc" : "asc"
+  def sort_column
+    SORTABLE_COLUMNS.include?(params[:sort]) ? params[:sort] : "title"
+  end
+
+  def sort_direction
+    params[:dir] == "desc" ? "desc" : "asc"
   end
 
   def incident_params

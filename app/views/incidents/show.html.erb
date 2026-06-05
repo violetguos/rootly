@@ -49,5 +49,16 @@
         </div>
       <% end %>
     <% end %>
+    <% if @incident.slack_channel_id.present? %>
+      <div style="grid-column: 1 / -1;">
+        <h3 style="margin: 0 0 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Slack Channel</h3>
+        <% if (url = slack_channel_url(@incident.slack_channel_id)) %>
+          <%= link_to "Open in Slack", url, target: "_blank",
+            style: "color: #2563eb; text-decoration: none; font-size: 0.875rem;" %>
+        <% else %>
+          <p style="margin: 0; color: #374151; font-size: 0.875rem;"><%= @incident.slack_channel_id %></p>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 </div>
