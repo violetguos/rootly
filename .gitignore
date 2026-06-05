@@ -28,3 +28,6 @@
 
 /.qodo/workflows/skills
 
+# ngrok config (contains auth token)
+/.ngrok
+
