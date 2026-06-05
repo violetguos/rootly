@@ -37,6 +37,14 @@ class SlackController < ApplicationController
     )
 
     if incident.save
+      channel_id = SlackChannelService.new.create_incident_channel(
+        title: incident.title,
+        severity: incident.severity,
+        description: incident.description,
+        creator_id: incident.creator
+      )
+      incident.update(slack_channel_id: channel_id) if channel_id.present?
+
       SlackModalService.new.post_declare_confirmation(
         response_url: metadata["response_url"],
         title: incident.title
