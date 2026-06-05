@@ -67,13 +67,56 @@ class SlackChannelServiceTest < ActiveSupport::TestCase
     assert_nil result
   end
 
+  test "archives channel" do
+    archived = nil
+    client = mock_client(nil, nil, nil,
+      ->(channel:) { archived = channel; {} }
+    )
+
+    service = SlackChannelService.new(client: client, skip_api: false)
+    service.archive_channel("C01234")
+
+    assert_equal "C01234", archived
+  end
+
+  test "returns nil when archiving without channel_id" do
+    service = SlackChannelService.new(client: mock_client, skip_api: false)
+    result = service.archive_channel(nil)
+    assert_nil result
+  end
+
+  test "posts resolution message" do
+    posted = nil
+    client = mock_client(nil, nil,
+      ->(channel:, blocks:) { posted = { channel: channel, blocks: blocks }; {} }
+    )
+
+    service = SlackChannelService.new(client: client, skip_api: false)
+    service.post_resolution_message(
+      channel_id: "C01234",
+      title: "Production is down",
+      severity: "sev1",
+      resolution_time: "00:45:30"
+    )
+
+    assert_equal "C01234", posted[:channel]
+    assert_equal "Incident Resolved", posted[:blocks][0][:text][:text]
+  end
+
+  test "returns nil when posting resolution without channel_id" do
+    service = SlackChannelService.new(client: mock_client, skip_api: false)
+    result = service.post_resolution_message(channel_id: nil, title: "test")
+    assert_nil result
+  end
+
   private
 
-  def mock_client(create_fn = nil, invite_fn = nil, message_fn = nil)
+  def mock_client(create_fn = nil, invite_fn = nil, message_fn = nil, archive_fn = nil)
     client = Object.new
     client.define_singleton_method(:conversations_create) { |**kw| create_fn ? create_fn.call(**kw) : { "channel" => { "id" => "C_TEST" } } }
     client.define_singleton_method(:conversations_invite) { |**kw| invite_fn ? invite_fn.call(**kw) : {} }
     client.define_singleton_method(:chat_postMessage) { |**kw| message_fn ? message_fn.call(**kw) : {} }
+    client.define_singleton_method(:conversations_archive) { |**kw| archive_fn ? archive_fn.call(**kw) : {} }
     client
   end
 end

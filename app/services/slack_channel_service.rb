@@ -21,6 +21,46 @@ class SlackChannelService
     nil
   end
 
+  def archive_channel(channel_id)
+    return if @skip_api
+    return unless channel_id.present?
+
+    @client.conversations_archive(channel: channel_id)
+  rescue Slack::Web::Api::Errors::SlackError => e
+    Rails.logger.error("[SlackChannelService] Failed to archive channel: #{e.message}")
+    nil
+  end
+
+  def post_resolution_message(channel_id:, title:, severity: nil, resolution_time: nil)
+    return if @skip_api
+    return unless channel_id.present?
+
+    blocks = [
+      {
+        type: "header",
+        text: { type: "plain_text", text: "Incident Resolved" }
+      },
+      {
+        type: "section",
+        fields: [
+          { type: "mrkdwn", text: "*Title:*\n#{title}" }
+        ]
+      }
+    ]
+
+    if severity.present?
+      blocks[1][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{severity.upcase}" }
+    end
+
+    if resolution_time.present?
+      blocks[1][:fields] << { type: "mrkdwn", text: "*Resolution time:*\n#{resolution_time}" }
+    end
+
+    @client.chat_postMessage(channel: channel_id, blocks: blocks)
+  rescue Slack::Web::Api::Errors::SlackError => e
+    Rails.logger.warn("[SlackChannelService] Failed to post resolution message: #{e.message}")
+  end
+
   private
 
   def sanitize_channel_name(title)

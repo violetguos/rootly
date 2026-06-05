@@ -18,14 +18,34 @@ class SlackCommandTest < ActionDispatch::IntegrationTest
     assert response.body.blank?
   end
 
-  test "resolve command returns ephemeral response" do
+  test "resolve command resolves active incident in channel" do
+    incident = incidents(:worker_pool)
+    assert_equal "declared", incident.status
+
     post api_slack_command_path,
-      params: "text=resolve&channel_id=C12345&user_id=U67890",
+      params: "text=resolve&channel_id=C12345&user_id=U67890&response_url=https://hooks.slack.com/respond",
       headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
 
     assert_response :ok
     json = response.parsed_body
     assert_equal "ephemeral", json["response_type"]
+    assert_includes json["text"], "Background job worker pool exhaustion"
+
+    incident.reload
+    assert_equal "resolved", incident.status
+    assert incident.resolved_at.present?
+    assert incident.resolution_time.present?
+  end
+
+  test "resolve command returns error for channel without active incident" do
+    post api_slack_command_path,
+      params: "text=resolve&channel_id=C99999&user_id=U67890",
+      headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+
+    assert_response :ok
+    json = response.parsed_body
+    assert_equal "ephemeral", json["response_type"]
+    assert_includes json["text"], "not associated with an active incident"
   end
 
   test "declare without title opens modal" do
