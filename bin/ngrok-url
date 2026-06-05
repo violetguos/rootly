@@ -1,0 +1,11 @@
+#!/usr/bin/env ruby
+# Print the current ngrok public URL
+require "net/http"
+require "json"
+
+uri = URI("http://127.0.0.1:4040/api/tunnels")
+response = Net::HTTP.get(uri)
+tunnels = JSON.parse(response)
+tunnels["tunnels"].each do |t|
+  puts t["public_url"] if t["public_url"]&.start_with?("https")
+end

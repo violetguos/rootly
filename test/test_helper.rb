@@ -1,4 +1,5 @@
 ENV["RAILS_ENV"] ||= "test"
+ENV["SLACK_SIGNING_SECRET"] ||= "test_signing_secret_for_ci"
 require_relative "../config/environment"
 require "rails/test_help"
 
