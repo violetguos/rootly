@@ -3,6 +3,9 @@ class IncidentsController < ApplicationController
 
   def index
     @incidents = Incident.order(sort_column => sort_direction)
+    @daily_active_count = Incident.daily_active_count
+    @active_count = Incident.declared.count
+    @avg_resolution_time = Incident.average_resolution_time
   end
 
   def alphabetical
