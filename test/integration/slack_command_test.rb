@@ -44,7 +44,7 @@ class SlackCommandTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test "modal submission creates an incident" do
+  test "modal submission creates an incident and slack channel" do
     payload = {
       type: "view_submission",
       user: { id: "U67890" },
