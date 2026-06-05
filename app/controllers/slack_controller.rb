@@ -8,10 +8,11 @@ class SlackController < ApplicationController
     channel_id = params[:channel_id]
     user_id = params[:user_id]
     trigger_id = params[:trigger_id]
+    response_url = params[:response_url]
 
     if command_text.start_with?("declare")
       title = command_text.sub(/^declare\s*/, "").strip.presence
-      handle_declare(title: title, channel_id: channel_id, user_id: user_id, trigger_id: trigger_id)
+      handle_declare(title: title, channel_id: channel_id, user_id: user_id, trigger_id: trigger_id, response_url: response_url)
     elsif command_text == "resolve"
       handle_resolve(channel_id, user_id)
     else
@@ -36,6 +37,10 @@ class SlackController < ApplicationController
     )
 
     if incident.save
+      SlackModalService.new.post_declare_confirmation(
+        response_url: metadata["response_url"],
+        title: incident.title
+      )
       render json: { response_action: "clear" }
     else
       render json: {
@@ -47,11 +52,12 @@ class SlackController < ApplicationController
 
   private
 
-  def handle_declare(title:, channel_id:, user_id:, trigger_id:)
+  def handle_declare(title:, channel_id:, user_id:, trigger_id:, response_url:)
     SlackModalService.new.open_declare_modal(
       trigger_id: trigger_id,
       channel_id: channel_id,
       user_id: user_id,
+      response_url: response_url,
       title: title
     )
     head :ok
