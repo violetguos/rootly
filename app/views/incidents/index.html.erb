@@ -4,19 +4,33 @@
 <div style="max-width: 960px; margin: 0 auto; padding: 2rem 1rem; font-family: system-ui, -apple-system, sans-serif;">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
     <h1 style="margin: 0; font-size: 1.5rem; font-weight: 600;">Incidents</h1>
-    <%= link_to "New Incident", new_incident_path,
-        style: "padding: 0.5rem 1rem; border: 1px solid #2563eb; border-radius: 6px; background: #2563eb; color: white; text-decoration: none; font-size: 0.875rem;" %>
+    <div style="display: flex; gap: 0.75rem; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <label for="sort-select" style="font-size: 0.875rem; font-weight: 500; color: #374151;">Sort by</label>
+        <%= form_tag incidents_path, method: :get, data: { turbo_stream: true }, style: "margin: 0;" do %>
+          <%= hidden_field_tag :sort, sort %>
+          <%= hidden_field_tag :dir, dir %>
+          <%= select_tag nil,
+              options_for_select(sort_dropdown_options, "#{sort}_#{dir}"),
+              id: "sort-select",
+              onchange: "var p=this.value.split('_'); this.form.sort.value=p.slice(0,-1).join('_'); this.form.dir.value=p[p.length-1]; this.form.requestSubmit();",
+              style: "padding: 0.4rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; background: white; color: #374151;" %>
+        <% end %>
+      </div>
+      <%= link_to "New Incident", new_incident_path,
+          style: "padding: 0.5rem 1rem; border: 1px solid #2563eb; border-radius: 6px; background: #2563eb; color: white; text-decoration: none; font-size: 0.875rem;" %>
+    </div>
   </div>
 
   <%= turbo_frame_tag "incidents-table" do %>
     <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
       <thead>
         <tr style="border-bottom: 2px solid #e5e7eb;">
-          <%= sortable_header("title", "Title", sort, dir) %>
-          <%= sortable_header("severity", "Severity", sort, dir) %>
+          <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Title</th>
+          <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Severity</th>
           <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Status</th>
           <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Creator</th>
-          <%= sortable_header("created_at", "Created", sort, dir) %>
+          <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Created</th>
         </tr>
       </thead>
       <tbody id="incidents-body">

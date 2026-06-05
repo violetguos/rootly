@@ -3,11 +3,11 @@
     <table style="width: 100%; border-collapse: collapse; font-size: 0.875rem;">
       <thead>
         <tr style="border-bottom: 2px solid #e5e7eb;">
-          <%= sortable_header("title", "Title", params[:sort], params[:dir] == "desc" ? "desc" : "asc") %>
-          <%= sortable_header("severity", "Severity", params[:sort], params[:dir] == "desc" ? "desc" : "asc") %>
+          <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Title</th>
+          <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Severity</th>
           <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Status</th>
           <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Creator</th>
-          <%= sortable_header("created_at", "Created", params[:sort], params[:dir] == "desc" ? "desc" : "asc") %>
+          <th style="text-align: left; padding: 0.75rem 1rem; font-weight: 600; color: #374151;">Created</th>
         </tr>
       </thead>
       <tbody id="incidents-body">

@@ -6,14 +6,15 @@ module ApplicationHelper
     "https://app.slack.com/client/#{team_id}/#{channel_id}"
   end
 
-  def sortable_header(column, label, current_sort, current_dir)
-    new_dir = current_sort == column && current_dir == "asc" ? "desc" : "asc"
-    arrow = current_sort == column ? (current_dir == "asc" ? " ▲" : " ▼") : ""
-
-    link_to "#{label}#{arrow}",
-      incidents_path(sort: column, dir: new_dir),
-      data: { turbo_stream: true },
-      style: "color: #374151; text-decoration: none; padding: 0.75rem 1rem; display: block; font-weight: 600;"
+  def sort_dropdown_options
+    [
+      [ "Title (A\u2013Z)", "title_asc" ],
+      [ "Title (Z\u2013A)", "title_desc" ],
+      [ "Severity (sev0 first)", "severity_asc" ],
+      [ "Severity (sev2 first)", "severity_desc" ],
+      [ "Newest first", "created_at_desc" ],
+      [ "Oldest first", "created_at_asc" ]
+    ]
   end
 
   private
