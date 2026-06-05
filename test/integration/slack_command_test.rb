@@ -3,21 +3,19 @@ require "test_helper"
 class SlackCommandTest < ActionDispatch::IntegrationTest
   test "authorizes valid slack request" do
     post api_slack_command_path,
-      params: "text=declare+test+incident&channel_id=C12345&user_id=U67890",
+      params: "text=hello&channel_id=C12345&user_id=U67890",
       headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
 
     assert_response :ok
   end
 
-  test "declare command returns ephemeral response" do
+  test "declare command opens a modal" do
     post api_slack_command_path,
-      params: "text=declare+production+is+down&channel_id=C12345&user_id=U67890",
+      params: "text=declare+production+is+down&channel_id=C12345&user_id=U67890&trigger_id=T12345",
       headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
 
     assert_response :ok
-    json = response.parsed_body
-    assert_equal "ephemeral", json["response_type"]
-    assert_includes json["text"], "production is down"
+    assert response.body.blank?
   end
 
   test "resolve command returns ephemeral response" do
@@ -30,9 +28,9 @@ class SlackCommandTest < ActionDispatch::IntegrationTest
     assert_equal "ephemeral", json["response_type"]
   end
 
-  test "declare without title still responds" do
+  test "declare without title opens modal" do
     post api_slack_command_path,
-      params: "text=declare&channel_id=C12345&user_id=U67890",
+      params: "text=declare&channel_id=C12345&user_id=U67890&trigger_id=T12345",
       headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
 
     assert_response :ok
@@ -44,5 +42,80 @@ class SlackCommandTest < ActionDispatch::IntegrationTest
       headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
 
     assert_response :ok
+  end
+
+  test "modal submission creates an incident" do
+    payload = {
+      type: "view_submission",
+      user: { id: "U67890" },
+      view: {
+        callback_id: "declare_incident",
+        private_metadata: { channel_id: "C12345", user_id: "U67890" }.to_json,
+        state: {
+          values: {
+            title: { title_input: { value: "Production is down" } },
+            severity: { severity_select: { selected_option: { value: "sev1" } } },
+            description: { description_input: { value: "Database overloaded" } }
+          }
+        }
+      }
+    }
+
+    assert_difference -> { Incident.count }, 1 do
+      post api_slack_action_path,
+        params: { payload: payload.to_json },
+        headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+    end
+
+    assert_response :ok
+    assert_equal({ "response_action" => "clear" }, response.parsed_body)
+
+    incident = Incident.last
+    assert_equal "Production is down", incident.title
+    assert_equal "sev1", incident.severity
+    assert_equal "Database overloaded", incident.description
+    assert_equal "U67890", incident.creator
+    assert_equal "declared", incident.status
+  end
+
+  test "modal submission with missing title returns errors" do
+    payload = {
+      type: "view_submission",
+      user: { id: "U67890" },
+      view: {
+        callback_id: "declare_incident",
+        private_metadata: { channel_id: "C12345", user_id: "U67890" }.to_json,
+        state: {
+          values: {
+            title: { title_input: { value: "" } },
+            severity: { severity_select: { selected_option: nil } },
+            description: { description_input: { value: nil } }
+          }
+        }
+      }
+    }
+
+    post api_slack_action_path,
+      params: { payload: payload.to_json },
+      headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+
+    assert_response :ok
+    json = response.parsed_body
+    assert_equal "errors", json["response_action"]
+    assert json["errors"].present?
+  end
+
+  test "non view_submission payload returns ok" do
+    payload = {
+      type: "block_actions",
+      user: { id: "U67890" }
+    }
+
+    post api_slack_action_path,
+      params: { payload: payload.to_json },
+      headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+
+    assert_response :ok
+    assert response.body.blank?
   end
 end
