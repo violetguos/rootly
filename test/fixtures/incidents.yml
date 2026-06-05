@@ -30,6 +30,7 @@ worker_pool:
   severity: sev2
   creator: alice
   status: declared
+  slack_channel_id: C12345
   created_at: <%= 10.minutes.ago %>
 
 rate_limiter:

@@ -14,7 +14,7 @@ class SlackController < ApplicationController
       title = command_text.sub(/^declare\s*/, "").strip.presence
       handle_declare(title: title, channel_id: channel_id, user_id: user_id, trigger_id: trigger_id, response_url: response_url)
     elsif command_text == "resolve"
-      handle_resolve(channel_id, user_id)
+      handle_resolve(channel_id: channel_id, user_id: user_id, response_url: response_url)
     else
       head :ok
     end
@@ -71,10 +71,30 @@ class SlackController < ApplicationController
     head :ok
   end
 
-  def handle_resolve(channel_id, user_id)
+  def handle_resolve(channel_id:, user_id:, response_url:)
+    incident = Incident.find_by(slack_channel_id: channel_id, status: "declared")
+
+    unless incident
+      return render json: {
+        response_type: "ephemeral",
+        text: "This channel is not associated with an active incident."
+      }
+    end
+
+    incident.update!(status: "resolved", resolved_at: Time.current)
+
+    service = SlackChannelService.new
+    service.post_resolution_message(
+      channel_id: incident.slack_channel_id,
+      title: incident.title,
+      severity: incident.severity,
+      resolution_time: incident.resolution_time
+    )
+    service.archive_channel(incident.slack_channel_id)
+
     render json: {
       response_type: "ephemeral",
-      text: "Received resolve command for this channel."
+      text: "Incident \"#{incident.title}\" resolved. Resolution time: #{incident.resolution_time}"
     }
   end
 
