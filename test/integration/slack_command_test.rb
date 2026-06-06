@@ -56,6 +56,29 @@ class SlackCommandTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test "update command opens modal for active incident in channel" do
+    incident = incidents(:worker_pool)
+    assert_equal "declared", incident.status
+
+    post api_slack_command_path,
+      params: "text=update&channel_id=C12345&user_id=U67890&trigger_id=T12345&response_url=https://hooks.slack.com/respond",
+      headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+
+    assert_response :ok
+    assert response.body.blank?
+  end
+
+  test "update command returns error for channel without active incident" do
+    post api_slack_command_path,
+      params: "text=update&channel_id=C99999&user_id=U67890&trigger_id=T12345",
+      headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+
+    assert_response :ok
+    json = response.parsed_body
+    assert_equal "ephemeral", json["response_type"]
+    assert_includes json["text"], "not associated with an active incident"
+  end
+
   test "unknown command text returns ok" do
     post api_slack_command_path,
       params: "text=something+random&channel_id=C12345&user_id=U67890",

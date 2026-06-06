@@ -15,6 +15,8 @@ class SlackController < ApplicationController
       handle_declare(title: title, channel_id: channel_id, user_id: user_id, trigger_id: trigger_id, response_url: response_url)
     elsif command_text == "resolve"
       handle_resolve(channel_id: channel_id, user_id: user_id, response_url: response_url)
+    elsif command_text == "update"
+      handle_update(channel_id: channel_id, user_id: user_id, trigger_id: trigger_id, response_url: response_url)
     else
       head :ok
     end
@@ -67,6 +69,24 @@ class SlackController < ApplicationController
       user_id: user_id,
       response_url: response_url,
       title: title
+    )
+    head :ok
+  end
+
+  def handle_update(channel_id:, user_id:, trigger_id:, response_url:)
+    incident = Incident.find_by(slack_channel_id: channel_id, status: "declared")
+
+    unless incident
+      return render json: {
+        response_type: "ephemeral",
+        text: "This channel is not associated with an active incident."
+      }
+    end
+
+    SlackModalService.new.open_update_modal(
+      trigger_id: trigger_id,
+      incident: incident,
+      response_url: response_url
     )
     head :ok
   end
