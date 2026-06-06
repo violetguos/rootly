@@ -10,7 +10,7 @@ class ConvertIncidentEditsToJsonb < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :incident_edits, [:incident_id, :created_at]
+    add_index :incident_edits, [ :incident_id, :created_at ]
   end
 
   def down
