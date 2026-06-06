@@ -3,7 +3,12 @@
     <%= link_to "← Back to incidents", incidents_path, style: "color: #2563eb; text-decoration: none; font-size: 0.875rem;" %>
   </div>
 
-  <h1 style="margin: 0 0 0.5rem 0; font-size: 1.5rem; font-weight: 600;"><%= @incident.title %></h1>
+  <h1 style="margin: 0 0 0.5rem 0; font-size: 1.5rem; font-weight: 600;">
+    <%= @incident.title %>
+    <% if @incident.test? %>
+      <span style="display: inline-block; padding: 0.2rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: #e5e7eb; color: #6b7280; margin-left: 0.5rem; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.05em;">TEST</span>
+    <% end %>
+  </h1>
 
   <% if @incident.severity.present? %>
     <span style="display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;

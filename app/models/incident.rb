@@ -10,9 +10,11 @@ class Incident < ApplicationRecord
 
   scope :resolved, -> { where(status: "resolved") }
   scope :declared, -> { where(status: "declared") }
+  scope :test, -> { where(test: true) }
+  scope :not_test, -> { where(test: false) }
 
   def self.average_resolution_time
-    seconds = resolved
+    seconds = resolved.not_test
       .where.not(resolved_at: nil)
       .average("EXTRACT(EPOCH FROM (resolved_at - created_at))")
     return nil unless seconds
@@ -25,7 +27,7 @@ class Incident < ApplicationRecord
   end
 
   def self.daily_active_count
-    declared.where("created_at >= ?", Time.current.beginning_of_day).count
+    declared.not_test.where("created_at >= ?", Time.current.beginning_of_day).count
   end
 
   def resolved?
