@@ -37,10 +37,11 @@
     <div>
       <h3 style="margin: 0 0 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Creator</h3>
       <p style="margin: 0; color: #374151;">
+        <% creator_name = slack_user_display_name(@incident.creator) %>
         <% if @incident.creator.match?(/\A[UW][A-Z0-9]{8,11}\z/) && (url = slack_user_url(@incident.creator)) %>
-          <%= link_to @incident.creator, url, target: "_blank", style: "color: #2563eb; text-decoration: none;" %>
+          <%= link_to creator_name, url, target: "_blank", style: "color: #2563eb; text-decoration: none;" %>
         <% else %>
-          <%= @incident.creator %>
+          <%= creator_name %>
         <% end %>
       </p>
     </div>
@@ -82,10 +83,11 @@
         <div style="position: relative; margin-bottom: 1rem;">
           <div style="position: absolute; left: -1.25rem; top: 0.35rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #d1d5db; border: 2px solid white;"></div>
           <div style="font-size: 0.75rem; color: #6b7280;">
+            <% editor_name = slack_user_display_name(edit.editor_id) %>
             <% if edit.editor_id.match?(/\A[UW][A-Z0-9]{8,11}\z/) && (url = slack_user_url(edit.editor_id)) %>
-              <%= link_to edit.editor_id, url, target: "_blank", style: "color: #2563eb; text-decoration: none;" %>
+              <%= link_to editor_name, url, target: "_blank", style: "color: #2563eb; text-decoration: none;" %>
             <% else %>
-              <%= edit.editor_id %>
+              <%= editor_name %>
             <% end %>
             &middot; <%= time_ago_in_words(edit.created_at) %> ago
           </div>
