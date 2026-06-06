@@ -72,4 +72,37 @@
       </div>
     <% end %>
   </div>
+
+  <% if @incident_edits.any? %>
+    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 1.5rem 0;">
+    <h3 style="margin: 0 0 1rem 0; font-size: 0.875rem; font-weight: 600; color: #374151;">Edit History</h3>
+    <div style="position: relative; padding-left: 1.5rem;">
+      <div style="position: absolute; left: 0.5rem; top: 0; bottom: 0; width: 2px; background: #e5e7eb;"></div>
+      <% @incident_edits.each do |edit| %>
+        <div style="position: relative; margin-bottom: 1rem;">
+          <div style="position: absolute; left: -1.25rem; top: 0.35rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #d1d5db; border: 2px solid white;"></div>
+          <div style="font-size: 0.75rem; color: #6b7280;">
+            <% if edit.editor_id.match?(/\A[UW][A-Z0-9]{8,11}\z/) && (url = slack_user_url(edit.editor_id)) %>
+              <%= link_to edit.editor_id, url, target: "_blank", style: "color: #2563eb; text-decoration: none;" %>
+            <% else %>
+              <%= edit.editor_id %>
+            <% end %>
+            &middot; <%= time_ago_in_words(edit.created_at) %> ago
+          </div>
+          <div style="margin-top: 0.25rem; font-size: 0.8125rem; color: #374151;">
+            <% edit.diff.each do |field, change| %>
+              <div style="margin-bottom: 0.25rem;">
+                <strong style="text-transform: capitalize;"><%= field %></strong>:
+                <% if change["from"].present? %>
+                  <span style="color: #dc2626; text-decoration: line-through;"><%= change["from"] %></span>
+                <% end %>
+                <span style="color: #6b7280;">→</span>
+                <span style="color: #16a34a;"><%= change["to"] %></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
 </div>

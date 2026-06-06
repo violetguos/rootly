@@ -17,6 +17,7 @@ class IncidentsController < ApplicationController
 
   def show
     @incident = Incident.find(params[:id])
+    @incident_edits = @incident.incident_edits.order(:created_at)
   end
 
   def new

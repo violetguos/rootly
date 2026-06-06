@@ -15,6 +15,8 @@ class SlackController < ApplicationController
       handle_declare(title: title, channel_id: channel_id, user_id: user_id, trigger_id: trigger_id, response_url: response_url)
     elsif command_text == "resolve"
       handle_resolve(channel_id: channel_id, user_id: user_id, response_url: response_url)
+    elsif command_text == "update"
+      handle_update(channel_id: channel_id, user_id: user_id, trigger_id: trigger_id, response_url: response_url)
     else
       head :ok
     end
@@ -28,6 +30,16 @@ class SlackController < ApplicationController
     metadata = JSON.parse(view["private_metadata"])
     values = view.dig("state", "values")
 
+    if view["callback_id"] == "update_incident"
+      handle_update_submission(metadata: metadata, values: values)
+    else
+      handle_declare_submission(metadata: metadata, values: values)
+    end
+  end
+
+  private
+
+  def handle_declare_submission(metadata:, values:)
     incident = Incident.new(
       title: values.dig("title", "title_input", "value"),
       severity: values.dig("severity", "severity_select", "selected_option", "value"),
@@ -58,7 +70,42 @@ class SlackController < ApplicationController
     end
   end
 
-  private
+  def handle_update_submission(metadata:, values:)
+    incident = Incident.find(metadata["incident_id"])
+    new_title = values.dig("title", "title_input", "value")
+    new_severity = values.dig("severity", "severity_select", "selected_option", "value")
+    new_description = values.dig("description", "description_input", "value")
+
+    diff = {}
+    diff["title"] = { from: incident.title, to: new_title } if new_title != incident.title
+    diff["severity"] = { from: incident.severity, to: new_severity } if new_severity != incident.severity
+    diff["description"] = { from: incident.description.presence, to: new_description.presence } if new_description != incident.description
+
+    Incident.transaction do
+      incident.update!(
+        title: new_title,
+        severity: new_severity,
+        description: new_description
+      )
+      incident.incident_edits.create!(editor_id: metadata["user_id"], diff: diff) if diff.present?
+    end
+
+    SlackModalService.new.post_update_confirmation(
+      response_url: metadata["response_url"],
+      title: incident.title
+    )
+    render json: { response_action: "clear" }
+  rescue ActiveRecord::RecordNotFound
+    render json: {
+      response_action: "errors",
+      errors: { incident: "Incident not found" }
+    }
+  rescue ActiveRecord::RecordInvalid => e
+    render json: {
+      response_action: "errors",
+      errors: e.record.errors.each_with_object({}) { |err, h| h[err.attribute.to_s] = err.message }
+    }
+  end
 
   def handle_declare(title:, channel_id:, user_id:, trigger_id:, response_url:)
     SlackModalService.new.open_declare_modal(
@@ -67,6 +114,25 @@ class SlackController < ApplicationController
       user_id: user_id,
       response_url: response_url,
       title: title
+    )
+    head :ok
+  end
+
+  def handle_update(channel_id:, user_id:, trigger_id:, response_url:)
+    incident = Incident.find_by(slack_channel_id: channel_id, status: "declared")
+
+    unless incident
+      return render json: {
+        response_type: "ephemeral",
+        text: "This channel is not associated with an active incident."
+      }
+    end
+
+    SlackModalService.new.open_update_modal(
+      trigger_id: trigger_id,
+      incident: incident,
+      user_id: user_id,
+      response_url: response_url
     )
     head :ok
   end
