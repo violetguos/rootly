@@ -25,7 +25,13 @@
         <%= incident.status.capitalize %>
       </span>
     </td>
-    <td style="padding: 0.75rem 1rem; color: #374151;"><%= incident.creator %></td>
+    <td style="padding: 0.75rem 1rem; color: #374151;">
+      <% if incident.creator.match?(/\A[UW][A-Z0-9]{8,11}\z/) && (url = slack_user_url(incident.creator)) %>
+        <%= link_to incident.creator, url, target: "_blank", style: "color: #2563eb; text-decoration: none;" %>
+      <% else %>
+        <%= incident.creator %>
+      <% end %>
+    </td>
     <td style="padding: 0.75rem 1rem; color: #6b7280; white-space: nowrap;"><%= time_ago_in_words(incident.created_at) %> ago</td>
   </tr>
 <% end %>

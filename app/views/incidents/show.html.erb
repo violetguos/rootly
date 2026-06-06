@@ -36,7 +36,13 @@
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
     <div>
       <h3 style="margin: 0 0 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Creator</h3>
-      <p style="margin: 0; color: #374151;"><%= @incident.creator %></p>
+      <p style="margin: 0; color: #374151;">
+        <% if @incident.creator.match?(/\A[UW][A-Z0-9]{8,11}\z/) && (url = slack_user_url(@incident.creator)) %>
+          <%= link_to @incident.creator, url, target: "_blank", style: "color: #2563eb; text-decoration: none;" %>
+        <% else %>
+          <%= @incident.creator %>
+        <% end %>
+      </p>
     </div>
     <div>
       <h3 style="margin: 0 0 0.25rem 0; font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase;">Declared</h3>
