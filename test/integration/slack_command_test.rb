@@ -148,6 +148,79 @@ class SlackCommandTest < ActionDispatch::IntegrationTest
     assert json["errors"].present?
   end
 
+  test "update submission updates incident and creates edit record" do
+    incident = incidents(:worker_pool)
+    assert_equal "Background job worker pool exhaustion", incident.title
+    assert_equal "sev2", incident.severity
+
+    payload = {
+      type: "view_submission",
+      user: { id: "U67890" },
+      view: {
+        callback_id: "update_incident",
+        private_metadata: { incident_id: incident.id, user_id: "U99999", response_url: "https://hooks.slack.com/respond" }.to_json,
+        state: {
+          values: {
+            title: { title_input: { value: "Updated title" } },
+            severity: { severity_select: { selected_option: { value: "sev1" } } },
+            description: { description_input: { value: "Updated description" } }
+          }
+        }
+      }
+    }
+
+    assert_difference -> { IncidentEdit.count }, 1 do
+      assert_no_difference -> { Incident.count } do
+        post api_slack_action_path,
+          params: { payload: payload.to_json },
+          headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+      end
+    end
+
+    assert_response :ok
+    assert_equal({ "response_action" => "clear" }, response.parsed_body)
+
+    incident.reload
+    assert_equal "Updated title", incident.title
+    assert_equal "sev1", incident.severity
+    assert_equal "Updated description", incident.description
+
+    edit = incident.incident_edits.last
+    assert_equal "U99999", edit.editor_id
+    assert_equal "Updated title", edit.diff["title"]["to"]
+    assert_equal "Background job worker pool exhaustion", edit.diff["title"]["from"]
+    assert_equal "sev1", edit.diff["severity"]["to"]
+    assert_equal "sev2", edit.diff["severity"]["from"]
+  end
+
+  test "update submission with no changes does not create edit record" do
+    incident = incidents(:worker_pool)
+
+    payload = {
+      type: "view_submission",
+      user: { id: "U67890" },
+      view: {
+        callback_id: "update_incident",
+        private_metadata: { incident_id: incident.id, user_id: "U99999", response_url: "https://hooks.slack.com/respond" }.to_json,
+        state: {
+          values: {
+            title: { title_input: { value: incident.title } },
+            severity: { severity_select: { selected_option: { value: incident.severity } } },
+            description: { description_input: { value: incident.description } }
+          }
+        }
+      }
+    }
+
+    assert_no_difference -> { IncidentEdit.count } do
+      post api_slack_action_path,
+        params: { payload: payload.to_json },
+        headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+    end
+
+    assert_response :ok
+  end
+
   test "non view_submission payload returns ok" do
     payload = {
       type: "block_actions",

@@ -12,11 +12,11 @@ class SlackModalService
     )
   end
 
-  def open_update_modal(trigger_id:, incident:, response_url:)
+  def open_update_modal(trigger_id:, incident:, user_id:, response_url:)
     return if Rails.env.test?
     @client.views_open(
       trigger_id: trigger_id,
-      view: update_modal_view(incident: incident, response_url: response_url)
+      view: update_modal_view(incident: incident, user_id: user_id, response_url: response_url)
     )
   end
 
@@ -25,6 +25,17 @@ class SlackModalService
     "sev1" => "SEV1 - Major",
     "sev2" => "SEV2 - Minor"
   }.freeze
+
+  def post_update_confirmation(response_url:, title:)
+    return if Rails.env.test?
+    @http_client.post(response_url) do |req|
+      req.headers["Content-Type"] = "application/json"
+      req.body = {
+        response_type: "ephemeral",
+        text: "Incident \"#{title}\" updated."
+      }.to_json
+    end
+  end
 
   def post_declare_confirmation(response_url:, title:)
     return if Rails.env.test?
@@ -43,7 +54,7 @@ class SlackModalService
     SEVERITY_LABELS.map { |value, label| { text: { type: "plain_text", text: label }, value: value } }
   end
 
-  def update_modal_view(incident:, response_url:)
+  def update_modal_view(incident:, user_id:, response_url:)
     severity_element = {
       type: "static_select",
       action_id: "severity_select",
@@ -58,7 +69,7 @@ class SlackModalService
       title: { type: "plain_text", text: "Update Incident" },
       submit: { type: "plain_text", text: "Update" },
       close: { type: "plain_text", text: "Cancel" },
-      private_metadata: { incident_id: incident.id, response_url: response_url }.to_json,
+      private_metadata: { incident_id: incident.id, user_id: user_id, response_url: response_url }.to_json,
       blocks: [
         {
           type: "input",

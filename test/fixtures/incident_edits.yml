@@ -1,0 +1,17 @@
+title_edit:
+  incident: worker_pool
+  editor_id: U67890
+  diff:
+    title:
+      from: Old title
+      to: Background job worker pool exhaustion
+  created_at: <%= 5.minutes.ago %>
+
+severity_edit:
+  incident: worker_pool
+  editor_id: U67890
+  diff:
+    severity:
+      from: sev0
+      to: sev2
+  created_at: <%= 3.minutes.ago %>
