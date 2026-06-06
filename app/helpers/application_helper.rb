@@ -6,6 +6,13 @@ module ApplicationHelper
     "https://app.slack.com/client/#{team_id}/#{channel_id}"
   end
 
+  def slack_user_url(user_id)
+    return unless user_id.present?
+    team_id = slack_team_id
+    return unless team_id.present?
+    "https://app.slack.com/client/#{team_id}/#{user_id}"
+  end
+
   def sort_dropdown_options
     [
       [ "Title (A\u2013Z)", "title_asc" ],
