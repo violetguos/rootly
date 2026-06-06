@@ -13,6 +13,20 @@ module ApplicationHelper
     "https://app.slack.com/client/#{team_id}/#{user_id}"
   end
 
+  def slack_user_display_name(user_id)
+    return user_id unless user_id.match?(/\A[UW][A-Z0-9]{8,11}\z/)
+    return user_id if Rails.env.test?
+
+    Rails.cache.fetch("slack/user/#{user_id}", expires_in: 1.hour) do
+      client = Slack::Web::Client.new(token: ENV.fetch("SLACK_BOT_TOKEN"))
+      profile = client.users_info(user: user_id).user.profile
+      profile.display_name.presence || profile.real_name.presence || user_id
+    end
+  rescue => e
+    Rails.logger.warn("Failed to fetch Slack user #{user_id}: #{e.message}")
+    user_id
+  end
+
   def sort_dropdown_options
     [
       [ "Title (A\u2013Z)", "title_asc" ],
