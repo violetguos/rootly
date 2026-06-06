@@ -31,6 +31,46 @@ class SlackChannelService
     nil
   end
 
+  BROADCAST_CHANNEL_ID = "C0B87KTJH19"
+
+  def post_broadcast_message(incident_channel_id:, title:, severity: nil)
+    return if @skip_api
+
+    begin
+      @client.conversations_join(channel: BROADCAST_CHANNEL_ID)
+    rescue Slack::Web::Api::Errors::SlackError
+      Rails.logger.warn("[SlackChannelService] Failed to join broadcast channel, attempting to post anyway")
+    end
+
+    blocks = [
+      {
+        type: "header",
+        text: { type: "plain_text", text: "Incident Declared" }
+      },
+      {
+        type: "section",
+        text: {
+          type: "mrkdwn",
+          text: "A new incident has been declared in <##{incident_channel_id}>."
+        }
+      },
+      {
+        type: "section",
+        fields: [
+          { type: "mrkdwn", text: "*Title:*\n#{title}" }
+        ]
+      }
+    ]
+
+    if severity.present?
+      blocks[2][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{severity.upcase}" }
+    end
+
+    @client.chat_postMessage(channel: BROADCAST_CHANNEL_ID, blocks: blocks)
+  rescue Slack::Web::Api::Errors::SlackError => e
+    Rails.logger.warn("[SlackChannelService] Failed to post broadcast: #{e.message}")
+  end
+
   def post_resolution_message(channel_id:, title:, severity: nil, resolution_time: nil)
     return if @skip_api
     return unless channel_id.present?
