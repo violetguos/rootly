@@ -10,6 +10,8 @@ class Incident < ApplicationRecord
 
   scope :resolved, -> { where(status: "resolved") }
   scope :declared, -> { where(status: "declared") }
+  scope :test, -> { where(test: true) }
+  scope :not_test, -> { where(test: false) }
 
   def self.average_resolution_time
     seconds = resolved

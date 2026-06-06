@@ -6,7 +6,8 @@ incidents = [
     creator: "alice",
     status: "resolved",
     resolved_at: 45.minutes.ago,
-    created_at: 2.hours.ago
+    created_at: 2.hours.ago,
+    test: true
   },
   {
     title: "Slack notification delivery lag",
@@ -14,7 +15,8 @@ incidents = [
     severity: "sev1",
     creator: "bob",
     status: "declared",
-    created_at: 30.minutes.ago
+    created_at: 30.minutes.ago,
+    test: true
   },
   {
     title: "Login page SSL certificate expired",
@@ -23,7 +25,8 @@ incidents = [
     creator: "charlie",
     status: "resolved",
     resolved_at: 3.hours.ago,
-    created_at: 5.hours.ago
+    created_at: 5.hours.ago,
+    test: true
   },
   {
     title: "Background job worker pool exhaustion",
@@ -31,7 +34,8 @@ incidents = [
     severity: "sev2",
     creator: "alice",
     status: "declared",
-    created_at: 10.minutes.ago
+    created_at: 10.minutes.ago,
+    test: true
   },
   {
     title: "API rate limiter false positives",
@@ -40,7 +44,8 @@ incidents = [
     creator: "diana",
     status: "resolved",
     resolved_at: 1.day.ago,
-    created_at: 2.days.ago
+    created_at: 2.days.ago,
+    test: true
   }
 ]
 
