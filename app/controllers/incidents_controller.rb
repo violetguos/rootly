@@ -3,6 +3,9 @@ class IncidentsController < ApplicationController
 
   def index
     @incidents = Incident.order(sort_column => sort_direction)
+    @incidents = @incidents.test if params[:test] == "true"
+    @incidents = @incidents.not_test if params[:test] == "false"
+    @incidents = @incidents.public_send(params[:filter_status]) if params[:filter_status].in?(%w[declared resolved])
     @daily_active_count = Incident.daily_active_count
     @active_count = Incident.declared.not_test.count
     @avg_resolution_time = Incident.average_resolution_time
