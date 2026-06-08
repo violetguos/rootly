@@ -44,20 +44,7 @@ class SlackModalService
 
   private
 
-  def severity_options
-    Severity.all.map { |s| { text: { type: "plain_text", text: s.label }, value: s.value } }
-  end
-
   def update_modal_view(incident:, user_id:, response_url:)
-    severity_element = {
-      type: "static_select",
-      action_id: "severity_select",
-      placeholder: { type: "plain_text", text: "Select severity" },
-      options: severity_options
-    }
-    severity = Severity.from(incident.severity)
-    severity_element[:initial_option] = { text: { type: "plain_text", text: severity.label }, value: severity.value } if severity
-
     {
       type: "modal",
       callback_id: "update_incident",
@@ -66,36 +53,9 @@ class SlackModalService
       close: { type: "plain_text", text: "Cancel" },
       private_metadata: { incident_id: incident.id, user_id: user_id, response_url: response_url }.to_json,
       blocks: [
-        {
-          type: "input",
-          block_id: "title",
-          label: { type: "plain_text", text: "Title" },
-          element: {
-            type: "plain_text_input",
-            action_id: "title_input",
-            initial_value: incident.title
-          }
-        },
-        {
-          type: "input",
-          block_id: "severity",
-          optional: true,
-          label: { type: "plain_text", text: "Severity" },
-          element: severity_element
-        },
-        {
-          type: "input",
-          block_id: "description",
-          label: { type: "plain_text", text: "Description" },
-          optional: true,
-          element: {
-            type: "plain_text_input",
-            action_id: "description_input",
-            multiline: true,
-            placeholder: { type: "plain_text", text: "Describe the incident (optional)" },
-            initial_value: incident.description.presence || ""
-          }
-        }
+        title_input_block(value: incident.title),
+        severity_input_block(initial_value: incident.severity),
+        description_input_block(initial_value: incident.description.presence || "")
       ]
     }
   end
@@ -109,41 +69,60 @@ class SlackModalService
       close: { type: "plain_text", text: "Cancel" },
       private_metadata: { channel_id: channel_id, user_id: user_id, response_url: response_url }.to_json,
       blocks: [
-        {
-          type: "input",
-          block_id: "title",
-          label: { type: "plain_text", text: "Title" },
-          element: {
-            type: "plain_text_input",
-            action_id: "title_input",
-            initial_value: prefilled_title.presence || ""
-          }
-        },
-        {
-          type: "input",
-          block_id: "severity",
-          optional: true,
-          label: { type: "plain_text", text: "Severity" },
-          element: {
-            type: "static_select",
-            action_id: "severity_select",
-            placeholder: { type: "plain_text", text: "Select severity" },
-            options: severity_options
-          }
-        },
-        {
-          type: "input",
-          block_id: "description",
-          label: { type: "plain_text", text: "Description" },
-          optional: true,
-          element: {
-            type: "plain_text_input",
-            action_id: "description_input",
-            multiline: true,
-            placeholder: { type: "plain_text", text: "Describe the incident (optional)" }
-          }
-        }
+        title_input_block(value: prefilled_title.presence || ""),
+        severity_input_block,
+        description_input_block
       ]
     }
+  end
+
+  def severity_select_element(initial_value: nil)
+    element = {
+      type: "static_select",
+      action_id: "severity_select",
+      placeholder: { type: "plain_text", text: "Select severity" },
+      options: Severity.all.map { |s| { text: { type: "plain_text", text: s.label }, value: s.value } }
+    }
+    if initial_value
+      severity = Severity.from(initial_value)
+      element[:initial_option] = { text: { type: "plain_text", text: severity.label }, value: severity.value }
+    end
+    element
+  end
+
+  def title_input_block(value: "")
+    {
+      type: "input",
+      block_id: "title",
+      label: { type: "plain_text", text: "Title" },
+      element: { type: "plain_text_input", action_id: "title_input", initial_value: value }
+    }
+  end
+
+  def severity_input_block(initial_value: nil)
+    {
+      type: "input",
+      block_id: "severity",
+      optional: true,
+      label: { type: "plain_text", text: "Severity" },
+      element: severity_select_element(initial_value: initial_value)
+    }
+  end
+
+  def description_input_block(initial_value: nil)
+    block = {
+      type: "input",
+      block_id: "description",
+      label: { type: "plain_text", text: "Description" },
+      optional: true,
+      element: {
+        type: "plain_text_input",
+        action_id: "description_input",
+        multiline: true,
+        placeholder: { type: "plain_text", text: "Describe the incident (optional)" }
+      }
+    }
+    block[:element][:initial_value] = initial_value if initial_value
+    block
   end
 end
