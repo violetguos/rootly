@@ -62,8 +62,8 @@ class SlackChannelService
       }
     ]
 
-    if severity.present?
-      blocks[2][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{severity.upcase}" }
+    if (sev = Severity.from(severity))
+      blocks[2][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{sev.label}" }
     end
 
     @client.chat_postMessage(channel: BROADCAST_CHANNEL_ID, blocks: blocks)
@@ -88,8 +88,8 @@ class SlackChannelService
       }
     ]
 
-    if severity.present?
-      blocks[1][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{severity.upcase}" }
+    if (sev = Severity.from(severity))
+      blocks[1][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{sev.label}" }
     end
 
     if resolution_time.present?
@@ -133,8 +133,8 @@ class SlackChannelService
       }
     ]
 
-    if severity.present?
-      blocks[1][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{severity.upcase}" }
+    if (sev = Severity.from(severity))
+      blocks[1][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{sev.label}" }
     end
 
     if description.present?

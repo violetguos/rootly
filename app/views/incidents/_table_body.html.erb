@@ -10,12 +10,9 @@
       <% end %>
     </td>
     <td style="padding: 0.75rem 1rem;">
-      <% if incident.severity.present? %>
-        <span style="display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
-          <%= incident.severity == 'sev0' ? 'background: #fef2f2; color: #dc2626;' :
-             incident.severity == 'sev1' ? 'background: #fffbeb; color: #d97706;' :
-             'background: #f0f9ff; color: #2563eb;' %>">
-          <%= incident.severity.upcase %>
+      <% if (severity = Severity.from(incident.severity)) %>
+        <span style="display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: <%= severity.bg_color %>; color: <%= severity.text_color %>;">
+          <%= severity.value.upcase %>
         </span>
       <% end %>
     </td>
