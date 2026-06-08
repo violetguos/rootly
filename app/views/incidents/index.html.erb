@@ -22,10 +22,10 @@
       </div>
 
       <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <label for="test-filter" style="font-size: 0.875rem; font-weight: 500; color: #374151;">Environment</label>
-        <%= select_tag :test,
-            options_for_select([["All", ""], ["Test", "true"], ["Production", "false"]], params[:test]),
-            id: "test-filter",
+        <label for="environment-filter" style="font-size: 0.875rem; font-weight: 500; color: #374151;">Environment</label>
+        <%= select_tag :environment,
+            options_for_select([["All", ""], ["Test", "test"], ["Production", "production"]], params[:environment]),
+            id: "environment-filter",
             onchange: "this.form.requestSubmit();",
             style: "padding: 0.4rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; background: white; color: #374151;" %>
       </div>

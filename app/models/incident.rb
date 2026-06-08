@@ -5,6 +5,7 @@ class Incident < ApplicationRecord
   validates :creator, presence: true
   validates :status, presence: true, inclusion: { in: %w[declared acknowledged resolved] }
   validates :severity, inclusion: { in: Severity.values }, allow_nil: true
+  validates :environment, inclusion: { in: %w[test production] }, allow_nil: true
 
   scope :ordered, -> { order(title: :asc) }
 
@@ -12,12 +13,11 @@ class Incident < ApplicationRecord
   scope :acknowledged, -> { where(status: "acknowledged") }
   scope :declared, -> { where(status: "declared") }
   scope :active, -> { where(status: %w[declared acknowledged]) }
-  # eniornment variable includion in %w[test production]
-  scope :test, -> { where(test: true) }
-  scope :not_test, -> { where(test: false) }
+  scope :production, -> { where(environment: "production") }
+  scope :test_env, -> { where(environment: "test") }
 
   def self.average_resolution_time
-    seconds = resolved.not_test
+    seconds = resolved.production
       .where.not(resolved_at: nil)
       .average("EXTRACT(EPOCH FROM (resolved_at - created_at))")
     return nil unless seconds
@@ -30,8 +30,7 @@ class Incident < ApplicationRecord
   end
 
   def self.daily_active_count
-    # include incidnets of all status, including resolved
-    declared.not_test.where("created_at >= ?", Time.current.beginning_of_day).count
+    active.production.where("created_at >= ?", Time.current.beginning_of_day).count
   end
 
   def resolved?
@@ -40,6 +39,10 @@ class Incident < ApplicationRecord
 
   def acknowledged?
     status == "acknowledged"
+  end
+
+  def test?
+    environment == "test"
   end
 
   def resolution_time

@@ -3,11 +3,11 @@ class IncidentsController < ApplicationController
 
   def index
     @incidents = Incident.order(sort_column => sort_direction)
-    @incidents = @incidents.test if params[:test] == "true"
-    @incidents = @incidents.not_test if params[:test] == "false"
+    @incidents = @incidents.test_env if params[:environment] == "test"
+    @incidents = @incidents.production if params[:environment] == "production"
     @incidents = @incidents.public_send(params[:filter_status]) if params[:filter_status].in?(%w[declared acknowledged resolved])
     @daily_active_count = Incident.daily_active_count
-    @active_count = Incident.active.not_test.count
+    @active_count = Incident.active.production.count
     @avg_resolution_time = Incident.average_resolution_time
   end
 
