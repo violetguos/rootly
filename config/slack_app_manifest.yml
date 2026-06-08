@@ -9,8 +9,8 @@ features:
   slash_commands:
     - command: /rootly
       url: https://abide-purist-nebulizer.ngrok-free.dev/api/slack/command
-      description: Declare or resolve an incident
-      usage_hint: "[declare <title> | resolve]"
+      description: Declare, update, or resolve an incident
+      usage_hint: "[declare <title> | update | resolve]"
       should_escape: true
 oauth_config:
   scopes:
