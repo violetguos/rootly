@@ -42,29 +42,14 @@ class SlackChannelService
       Rails.logger.warn("[SlackChannelService] Failed to join broadcast channel, attempting to post anyway")
     end
 
-    blocks = [
-      {
-        type: "header",
-        text: { type: "plain_text", text: "Incident Declared" }
-      },
-      {
-        type: "section",
-        text: {
-          type: "mrkdwn",
-          text: "A new incident has been declared in <##{incident_channel_id}>."
-        }
-      },
-      {
-        type: "section",
-        fields: [
-          { type: "mrkdwn", text: "*Title:*\n#{title}" }
-        ]
-      }
-    ]
+    fields = [mrkdwn_field("*Title:*\n#{title}")]
+    fields << mrkdwn_field("*Severity:*\n#{Severity.from(severity).label}") if severity.present?
 
-    if (sev = Severity.from(severity))
-      blocks[2][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{sev.label}" }
-    end
+    blocks = [
+      header_block("Incident Declared"),
+      section_block(text: "A new incident has been declared in <##{incident_channel_id}>."),
+      section_block(fields: fields)
+    ]
 
     @client.chat_postMessage(channel: BROADCAST_CHANNEL_ID, blocks: blocks)
   rescue Slack::Web::Api::Errors::SlackError => e
@@ -75,26 +60,14 @@ class SlackChannelService
     return if @skip_api
     return unless channel_id.present?
 
+    fields = [mrkdwn_field("*Title:*\n#{title}")]
+    fields << mrkdwn_field("*Severity:*\n#{Severity.from(severity).label}") if severity.present?
+    fields << mrkdwn_field("*Resolution time:*\n#{resolution_time}") if resolution_time.present?
+
     blocks = [
-      {
-        type: "header",
-        text: { type: "plain_text", text: "Incident Resolved" }
-      },
-      {
-        type: "section",
-        fields: [
-          { type: "mrkdwn", text: "*Title:*\n#{title}" }
-        ]
-      }
+      header_block("Incident Resolved"),
+      section_block(fields: fields)
     ]
-
-    if (sev = Severity.from(severity))
-      blocks[1][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{sev.label}" }
-    end
-
-    if resolution_time.present?
-      blocks[1][:fields] << { type: "mrkdwn", text: "*Resolution time:*\n#{resolution_time}" }
-    end
 
     @client.chat_postMessage(channel: channel_id, blocks: blocks)
   rescue Slack::Web::Api::Errors::SlackError => e
@@ -120,29 +93,29 @@ class SlackChannelService
   end
 
   def post_incident_message(channel_id, title, severity, description)
-    blocks = [
-      {
-        type: "header",
-        text: { type: "plain_text", text: "Incident Declared" }
-      },
-      {
-        type: "section",
-        fields: [
-          { type: "mrkdwn", text: "*Title:*\n#{title}" }
-        ]
-      }
-    ]
+    fields = [mrkdwn_field("*Title:*\n#{title}")]
+    fields << mrkdwn_field("*Severity:*\n#{Severity.from(severity).label}") if severity.present?
 
-    if (sev = Severity.from(severity))
-      blocks[1][:fields] << { type: "mrkdwn", text: "*Severity:*\n#{sev.label}" }
-    end
-
-    if description.present?
-      blocks << { type: "section", text: { type: "mrkdwn", text: "*Description:*\n#{description}" } }
-    end
+    blocks = [header_block("Incident Declared"), section_block(fields: fields)]
+    blocks << section_block(text: "*Description:*\n#{description}") if description.present?
 
     @client.chat_postMessage(channel: channel_id, blocks: blocks)
   rescue Slack::Web::Api::Errors::SlackError => e
     Rails.logger.warn("[SlackChannelService] Failed to post message: #{e.message}")
+  end
+
+  def header_block(text)
+    { type: "header", text: { type: "plain_text", text: text } }
+  end
+
+  def section_block(text: nil, fields: nil)
+    block = { type: "section" }
+    block[:text] = { type: "mrkdwn", text: text } if text
+    block[:fields] = fields if fields
+    block
+  end
+
+  def mrkdwn_field(text)
+    { type: "mrkdwn", text: text }
   end
 end
