@@ -42,7 +42,7 @@ class SlackChannelService
       Rails.logger.warn("[SlackChannelService] Failed to join broadcast channel, attempting to post anyway")
     end
 
-    fields = [mrkdwn_field("*Title:*\n#{title}")]
+    fields = [ mrkdwn_field("*Title:*\n#{title}") ]
     fields << mrkdwn_field("*Severity:*\n#{Severity.from(severity).label}") if severity.present?
 
     blocks = [
@@ -60,7 +60,7 @@ class SlackChannelService
     return if @skip_api
     return unless channel_id.present?
 
-    fields = [mrkdwn_field("*Title:*\n#{title}")]
+    fields = [ mrkdwn_field("*Title:*\n#{title}") ]
     fields << mrkdwn_field("*Severity:*\n#{Severity.from(severity).label}") if severity.present?
     fields << mrkdwn_field("*Resolution time:*\n#{resolution_time}") if resolution_time.present?
 
@@ -93,10 +93,10 @@ class SlackChannelService
   end
 
   def post_incident_message(channel_id, title, severity, description)
-    fields = [mrkdwn_field("*Title:*\n#{title}")]
+    fields = [ mrkdwn_field("*Title:*\n#{title}") ]
     fields << mrkdwn_field("*Severity:*\n#{Severity.from(severity).label}") if severity.present?
 
-    blocks = [header_block("Incident Declared"), section_block(fields: fields)]
+    blocks = [ header_block("Incident Declared"), section_block(fields: fields) ]
     blocks << section_block(text: "*Description:*\n#{description}") if description.present?
 
     @client.chat_postMessage(channel: channel_id, blocks: blocks)
