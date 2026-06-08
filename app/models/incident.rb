@@ -3,14 +3,15 @@ class Incident < ApplicationRecord
 
   validates :title, presence: true
   validates :creator, presence: true
-  validates :status, presence: true, inclusion: { in: %w[declared resolved] }
+  validates :status, presence: true, inclusion: { in: %w[declared acknowledged resolved] }
   validates :severity, inclusion: { in: Severity.values }, allow_nil: true
 
   scope :ordered, -> { order(title: :asc) }
 
   scope :resolved, -> { where(status: "resolved") }
-  # add a acknowledged
+  scope :acknowledged, -> { where(status: "acknowledged") }
   scope :declared, -> { where(status: "declared") }
+  scope :active, -> { where(status: %w[declared acknowledged]) }
   # eniornment variable includion in %w[test production]
   scope :test, -> { where(test: true) }
   scope :not_test, -> { where(test: false) }
@@ -35,6 +36,10 @@ class Incident < ApplicationRecord
 
   def resolved?
     status == "resolved"
+  end
+
+  def acknowledged?
+    status == "acknowledged"
   end
 
   def resolution_time
