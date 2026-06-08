@@ -29,8 +29,13 @@ class Incident < ApplicationRecord
     format("%<hours>02d:%<minutes>02d:%<secs>02d", hours: hours, minutes: minutes, secs: secs)
   end
 
-  def self.daily_active_count
-    active.production.where("created_at >= ?", Time.current.beginning_of_day).count
+  def self.average_daily_count
+    total = production.count
+    return 0 if total.zero?
+    first = production.minimum(:created_at)
+    days = ((Time.current - first) / 1.day).ceil
+    days = 1 if days < 1
+    total / days
   end
 
   def resolved?
