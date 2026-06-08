@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_06_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_06_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,11 +28,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_06_000003) do
     t.datetime "created_at", null: false
     t.string "creator", null: false
     t.text "description"
+    t.string "environment"
     t.datetime "resolved_at"
     t.string "severity"
     t.string "slack_channel_id"
     t.string "status", default: "declared", null: false
-    t.boolean "test", default: false, null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
   end

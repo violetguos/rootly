@@ -4,6 +4,7 @@ db_timeout:
   severity: sev0
   creator: alice
   status: resolved
+  environment: production
   resolved_at: <%= 45.minutes.ago %>
   created_at: <%= 2.hours.ago %>
 
@@ -13,6 +14,7 @@ slack_lag:
   severity: sev1
   creator: bob
   status: declared
+  environment: production
   created_at: <%= 30.minutes.ago %>
 
 ssl_expired:
@@ -21,6 +23,7 @@ ssl_expired:
   severity: sev1
   creator: charlie
   status: resolved
+  environment: production
   resolved_at: <%= 3.hours.ago %>
   created_at: <%= 5.hours.ago %>
 
@@ -30,6 +33,7 @@ worker_pool:
   severity: sev2
   creator: alice
   status: declared
+  environment: production
   slack_channel_id: C12345
   created_at: <%= 10.minutes.ago %>
 
@@ -39,5 +43,6 @@ rate_limiter:
   severity: sev2
   creator: diana
   status: resolved
+  environment: production
   resolved_at: <%= 1.day.ago %>
   created_at: <%= 2.days.ago %>
