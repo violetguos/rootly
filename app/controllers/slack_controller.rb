@@ -90,11 +90,9 @@ class SlackController < ApplicationController
     diff["description"] = { from: incident.description.presence, to: new_description.presence } if new_description != incident.description
 
     Incident.transaction do
-      incident.update!(
-        title: new_title,
-        severity: new_severity,
-        description: new_description
-      )
+      updates = { title: new_title, severity: new_severity, description: new_description }
+      updates[:status] = "acknowledged" if incident.status == "declared"
+      incident.update!(updates)
       incident.incident_edits.create!(editor_id: metadata["user_id"], diff: diff) if diff.present?
     end
 
@@ -127,7 +125,7 @@ class SlackController < ApplicationController
   end
 
   def handle_update(channel_id:, user_id:, trigger_id:, response_url:)
-    incident = Incident.find_by(slack_channel_id: channel_id, status: "declared")
+    incident = Incident.find_by(slack_channel_id: channel_id, status: %w[declared acknowledged])
 
     unless incident
       return render json: {
@@ -146,7 +144,7 @@ class SlackController < ApplicationController
   end
 
   def handle_resolve(channel_id:, user_id:, response_url:)
-    incident = Incident.find_by(slack_channel_id: channel_id, status: "declared")
+    incident = Incident.find_by(slack_channel_id: channel_id, status: %w[declared acknowledged])
 
     unless incident
       return render json: {

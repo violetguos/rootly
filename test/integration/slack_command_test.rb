@@ -79,6 +79,20 @@ class SlackCommandTest < ActionDispatch::IntegrationTest
     assert_includes json["text"], "not associated with an active incident"
   end
 
+  test "resolve command resolves acknowledged incident in channel" do
+    incident = incidents(:worker_pool)
+    incident.update!(status: "acknowledged")
+    assert_equal "acknowledged", incident.status
+
+    post api_slack_command_path,
+      params: "text=resolve&channel_id=C12345&user_id=U67890&response_url=https://hooks.slack.com/respond",
+      headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+
+    assert_response :ok
+    incident.reload
+    assert_equal "resolved", incident.status
+  end
+
   test "unknown command text returns ok" do
     post api_slack_command_path,
       params: "text=something+random&channel_id=C12345&user_id=U67890",
@@ -146,6 +160,67 @@ class SlackCommandTest < ActionDispatch::IntegrationTest
     json = response.parsed_body
     assert_equal "errors", json["response_action"]
     assert json["errors"].present?
+  end
+
+  test "update submission transitions declared incident to acknowledged" do
+    incident = incidents(:worker_pool)
+    assert_equal "declared", incident.status
+
+    payload = {
+      type: "view_submission",
+      user: { id: "U67890" },
+      view: {
+        callback_id: "update_incident",
+        private_metadata: { incident_id: incident.id, user_id: "U99999", response_url: "https://hooks.slack.com/respond" }.to_json,
+        state: {
+          values: {
+            title: { title_input: { value: "Updated title" } },
+            severity: { severity_select: { selected_option: { value: incident.severity } } },
+            description: { description_input: { value: incident.description } }
+          }
+        }
+      }
+    }
+
+    post api_slack_action_path,
+      params: { payload: payload.to_json },
+      headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+
+    assert_response :ok
+
+    incident.reload
+    assert_equal "acknowledged", incident.status
+    assert_equal "Updated title", incident.title
+  end
+
+  test "update submission does not change acknowledged status on subsequent updates" do
+    incident = incidents(:worker_pool)
+    incident.update!(status: "acknowledged")
+
+    payload = {
+      type: "view_submission",
+      user: { id: "U67890" },
+      view: {
+        callback_id: "update_incident",
+        private_metadata: { incident_id: incident.id, user_id: "U99999", response_url: "https://hooks.slack.com/respond" }.to_json,
+        state: {
+          values: {
+            title: { title_input: { value: "Second update" } },
+            severity: { severity_select: { selected_option: { value: incident.severity } } },
+            description: { description_input: { value: incident.description } }
+          }
+        }
+      }
+    }
+
+    post api_slack_action_path,
+      params: { payload: payload.to_json },
+      headers: { "CONTENT_TYPE" => "application/x-www-form-urlencoded" }
+
+    assert_response :ok
+
+    incident.reload
+    assert_equal "acknowledged", incident.status
   end
 
   test "update submission updates incident and creates edit record" do

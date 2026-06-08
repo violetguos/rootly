@@ -45,6 +45,15 @@ class IncidentTest < ActiveSupport::TestCase
   test "resolution_time returns nil for unresolved" do
     incident = Incident.new(title: "Test", creator: "alice", status: "declared")
     assert_nil incident.resolution_time
+    incident.status = "acknowledged"
+    assert_nil incident.resolution_time
+  end
+
+  test "acknowledged status is valid" do
+    incident = Incident.new(title: "Test", creator: "alice", status: "acknowledged")
+    assert incident.valid?
+    assert incident.acknowledged?
+    assert_not incident.resolved?
   end
 
   test "ordered scope sorts by title ascending" do
@@ -56,8 +65,10 @@ class IncidentTest < ActiveSupport::TestCase
     assert_equal "Z", ordered.last.title
   end
 
-  test "resolved scope works" do
-    assert_equal 3, Incident.where(status: "resolved").count
-    assert_equal 2, Incident.where(status: "declared").count
+  test "scopes work" do
+    assert_equal 3, Incident.resolved.count
+    assert_equal 2, Incident.declared.count
+    assert_equal 0, Incident.acknowledged.count
+    assert_equal 2, Incident.active.count
   end
 end
