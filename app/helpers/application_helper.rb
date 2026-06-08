@@ -1,4 +1,10 @@
 module ApplicationHelper
+  SLACK_USER_ID_PATTERN = /\A[UW][A-Z0-9]{8,11}\z/
+
+  def slack_user_id?(value)
+    value.present? && value.match?(SLACK_USER_ID_PATTERN)
+  end
+
   def slack_channel_url(channel_id)
     return unless channel_id.present?
     team_id = slack_team_id
@@ -14,7 +20,7 @@ module ApplicationHelper
   end
 
   def slack_user_display_name(user_id)
-    return user_id unless user_id.match?(/\A[UW][A-Z0-9]{8,11}\z/)
+    return user_id unless slack_user_id?(user_id)
     return user_id if Rails.env.test?
 
     Rails.cache.fetch("slack/user/#{user_id}", expires_in: 1.hour) do
