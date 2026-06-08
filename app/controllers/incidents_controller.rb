@@ -6,7 +6,7 @@ class IncidentsController < ApplicationController
     @incidents = @incidents.test_env if params[:environment] == "test"
     @incidents = @incidents.production if params[:environment] == "production"
     @incidents = @incidents.public_send(params[:filter_status]) if params[:filter_status].in?(%w[declared acknowledged resolved])
-    @daily_active_count = Incident.daily_active_count
+    @daily_avg = Incident.average_daily_count
     @active_count = Incident.active.production.count
     @avg_resolution_time = Incident.average_resolution_time
   end
