@@ -24,7 +24,7 @@
     </td>
     <td style="padding: 0.75rem 1rem; color: #374151;">
       <% creator_name = slack_user_display_name(incident.creator) %>
-      <% if incident.creator.match?(/\A[UW][A-Z0-9]{8,11}\z/) && (url = slack_user_url(incident.creator)) %>
+      <% if slack_user_id?(incident.creator) && (url = slack_user_url(incident.creator)) %>
         <%= link_to creator_name, url, target: "_blank", style: "color: #2563eb; text-decoration: none;" %>
       <% else %>
         <%= creator_name %>
