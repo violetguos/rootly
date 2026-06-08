@@ -20,12 +20,6 @@ class SlackModalService
     )
   end
 
-  SEVERITY_LABELS = {
-    "sev0" => "SEV0 - Critical",
-    "sev1" => "SEV1 - Major",
-    "sev2" => "SEV2 - Minor"
-  }.freeze
-
   def post_update_confirmation(response_url:, title:)
     return if Rails.env.test?
     @http_client.post(response_url) do |req|
@@ -51,7 +45,7 @@ class SlackModalService
   private
 
   def severity_options
-    SEVERITY_LABELS.map { |value, label| { text: { type: "plain_text", text: label }, value: value } }
+    Severity.all.map { |s| { text: { type: "plain_text", text: s.label }, value: s.value } }
   end
 
   def update_modal_view(incident:, user_id:, response_url:)
@@ -61,7 +55,8 @@ class SlackModalService
       placeholder: { type: "plain_text", text: "Select severity" },
       options: severity_options
     }
-    severity_element[:initial_option] = { text: { type: "plain_text", text: SEVERITY_LABELS[incident.severity] }, value: incident.severity } if incident.severity
+    severity = Severity.from(incident.severity)
+    severity_element[:initial_option] = { text: { type: "plain_text", text: severity.label }, value: severity.value } if severity
 
     {
       type: "modal",

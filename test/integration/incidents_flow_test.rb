@@ -65,7 +65,7 @@ class IncidentsFlowTest < ActionDispatch::IntegrationTest
     get incidents_path
     assert_response :success
 
-    Incident::SEVERITIES.each do |sev|
+    Severity.values.each do |sev|
       assert_select "span", text: sev.upcase
     end
   end

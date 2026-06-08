@@ -1,12 +1,10 @@
 class Incident < ApplicationRecord
-  SEVERITIES = %w[sev0 sev1 sev2].freeze
-
   has_many :incident_edits, dependent: :destroy
 
   validates :title, presence: true
   validates :creator, presence: true
   validates :status, presence: true, inclusion: { in: %w[declared resolved] }
-  validates :severity, inclusion: { in: SEVERITIES }, allow_nil: true
+  validates :severity, inclusion: { in: Severity.values }, allow_nil: true
 
   scope :ordered, -> { order(title: :asc) }
 

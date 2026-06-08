@@ -20,7 +20,7 @@
 
     <div>
       <%= f.label :severity, style: "display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 500; color: #374151;" %>
-      <%= f.select :severity, Incident::SEVERITIES.map { |s| [s.upcase, s] }, { include_blank: "Select severity..." },
+      <%= f.select :severity, Severity.values.map { |s| [s.upcase, s] }, { include_blank: "Select severity..." },
           style: "width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; box-sizing: border-box; background: white;" %>
     </div>
 
